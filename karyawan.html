@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Setoran Penjahit - Sistem Manajemen Konveksi</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #f0fdfa;
+      --primary-border: #99f6e4;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 36px;
+    }
+
+    /* Loading screen */
+    #loadingScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid var(--border-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-bottom: 12px;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    #appContent {
+      display: none;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-small {
+      font-size: 0.78rem;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .user-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 2px 0 0;
+    }
+
+    .today-label {
+      font-size: 0.78rem;
+      opacity: 0.88;
+      margin-top: 2px;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 680px;
+      margin: 16px auto 0;
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      margin: 0 0 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+
+    .alert.show { display: block; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[readonly] {
+      background: #f8fafc;
+      color: #475569;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.77rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Tombol Pilihan Tahap Besar */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stage-option input {
+      display: none;
+    }
+
+    .stage-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: center;
+      user-select: none;
+    }
+
+    .stage-btn strong {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .stage-btn span {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .stage-option input:checked + .stage-btn {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+    }
+
+    .stage-option input:checked + .stage-btn strong {
+      color: var(--primary);
+    }
+
+    /* Grid Jumlah Bagus & Rijek */
+    .qty-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .qty-input {
+      font-size: 1.25rem !important;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Box Estimasi Upah */
+    .estimate-box {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary-border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .estimate-label {
+      font-size: 0.84rem;
+      color: #115e59;
+      font-weight: 600;
+    }
+
+    .estimate-detail {
+      font-size: 0.78rem;
+      color: #0f766e;
+      margin-top: 2px;
+    }
+
+    .estimate-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 15px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--primary);
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Filter Riwayat */
+    .quick-filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: #334155;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .date-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .date-row input[type="date"] {
+      padding: 10px 10px;
+      font-size: 0.88rem;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    /* Ringkasan Metrik */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-box.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .stat-box span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-box strong {
+      display: block;
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .stat-box.highlight strong {
+      color: var(--primary);
+    }
+
+    /* Daftar Kartu Riwayat */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .entry-item {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 13px;
+      background: #ffffff;
+    }
+
+    .entry-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .entry-model {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .entry-date {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .badge-potong {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-jahit {
+      background: #ccfbf1;
+      color: #0f766e;
+    }
+
+    .entry-mid {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border-light);
+      font-size: 0.85rem;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-nominal {
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 0.96rem;
+    }
+
+    .rijek-tag {
+      color: var(--danger);
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    .entry-note {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: #475569;
+      background: #f8fafc;
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOADING AWAL -->
+  <div id="loadingScreen">
+    <div class="spinner" aria-hidden="true"></div>
+    <strong style="color:#334155;">Memuat halaman penjahit...</strong>
+    <span style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Memeriksa akun &amp; daftar model</span>
+  </div>
+
+  <!-- KONTEN UTAMA -->
+  <div id="appContent">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div>
+          <p id="konveksiName" class="brand-small">Sistem Konveksi</p>
+          <h1 id="userName" class="user-name">Penjahit</h1>
+          <div id="todayText" class="today-label">-</div>
+        </div>
+        <button type="button" id="btnLogout" class="btn-logout">Keluar</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- FORM SETORAN CEPAT -->
+      <section class="card">
+        <h2 class="card-title">Input Setoran Baru</h2>
+        <p class="card-sub">Pastikan jumlah sesuai barang yang diserahkan. Data yang sudah dikirim tidak bisa diubah sendiri.</p>
+
+        <div id="formAlert" class="alert" role="alert"></div>
+
+        <form id="entryForm" novalidate>
+          <div class="field">
+            <label for="tanggal">Tanggal Kerja</label>
+            <input type="date" id="tanggal" readonly />
+            <div class="hint">Tanggal otomatis terkunci ke hari ini.</div>
+          </div>
+
+          <div class="field">
+            <label for="productSelect">Pilih Model Pakaian</label>
+            <select id="productSelect" required>
+              <option value="">-- Memuat daftar model... --</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Tahap Kerja</label>
+            <div class="stage-grid">
+              <label class="stage-option" style="margin:0;">
+                <input type="radio" name="tahap" value="potong" />
+                <span class="stage-btn">
+                  <strong>Potong</strong>
+                  <span id="ratePotongLabel">Rp 0 / pcs</span>
+                </span>
+              </label>
+              <label class="stage-option" style="margin:0;">
+                <input type="radio" name="tahap" value="jahit" checked />
+                <span class="stage-btn">
+                  <strong>Jahit</strong>
+                  <span id="rateJahitLabel">Rp 0 / pcs</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="qty-grid">
+            <div class="field" style="margin-bottom:0;">
+              <label for="jumlahBagus">Jumlah Bagus (pcs)</label>
+              <input
+                type="number"
+                id="jumlahBagus"
+                class="qty-input"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                placeholder="0"
+                required
+              />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="jumlahRijek">Jumlah Rijek (pcs)</label>
+              <input
+                type="number"
+                id="jumlahRijek"
+                class="qty-input"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                value="0"
+              />
+            </div>
+          </div>
+
+          <div class="estimate-box">
+            <div>
+              <div class="estimate-label">Estimasi Upah Setoran Ini</div>
+              <div id="estimateDetail" class="estimate-detail">0 pcs × Rp 0</div>
+            </div>
+            <div id="estimateValue" class="estimate-value">Rp 0</div>
+          </div>
+
+          <div class="field">
+            <label for="catatan">Catatan (Opsional)</label>
+            <textarea id="catatan" placeholder="Contoh: Rijek 1 di lengan, atau keterangan warna/ukuran..."></textarea>
+          </div>
+
+          <button type="submit" id="btnSubmit" class="btn-primary">Kirim Setoran</button>
+        </form>
+      </section>
+
+      <!-- RIWAYAT SETORAN PRIBADI -->
+      <section class="card">
+        <h2 class="card-title">Riwayat Setoran Saya</h2>
+        <p class="card-sub">Hanya menampilkan data milik Anda. Jika ada salah ketik, segera lapor ke Bos / Admin.</p>
+
+        <div class="quick-filters">
+          <button type="button" class="chip-btn" data-range="today">Hari Ini</button>
+          <button type="button" class="chip-btn" data-range="week">7 Hari</button>
+          <button type="button" class="chip-btn active" data-range="month">Bulan Ini</button>
+        </div>
+
+        <div class="date-row">
+          <div>
+            <label for="filterStart" style="font-size:0.78rem;">Dari Tanggal</label>
+            <input type="date" id="filterStart" />
+          </div>
+          <div>
+            <label for="filterEnd" style="font-size:0.78rem;">Sampai Tanggal</label>
+            <input type="date" id="filterEnd" />
+          </div>
+        </div>
+
+        <button type="button" id="btnRefresh" class="btn-secondary">Terapkan Filter / Muat Ulang</button>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span>Total Potong</span>
+            <strong id="statPotong">0 pcs</strong>
+          </div>
+          <div class="stat-box">
+            <span>Total Jahit</span>
+            <strong id="statJahit">0 pcs</strong>
+          </div>
+          <div class="stat-box highlight">
+            <span>Total Upah</span>
+            <strong id="statUpah">Rp 0</strong>
+          </div>
+        </div>
+
+        <div id="statRijekInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:12px; text-align:right;">
+          Total rijek pada periode ini: 0 pcs
+        </div>
+
+        <div id="historyAlert" class="alert" role="alert"></div>
+        <div id="historyList" class="history-list">
+          <div class="empty-state">Memuat riwayat setoran...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      collection,
+      query,
+      where,
+      getDocs,
+      addDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Konfigurasi Firebase proyek konveksi-berkah-jaya
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaxx7Gw8EsofawYHqIOadcLxuX0wKElPQ",
+      authDomain: "konveksi-berkah-jaya.firebaseapp.com",
+      projectId: "konveksi-berkah-jaya",
+      storageBucket: "konveksi-berkah-jaya.firebasestorage.app",
+      messagingSenderId: "981398034029",
+      appId: "1:981398034029:web:bf099bf2734261093b5164"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // State
+    let currentUser = null;
+    let currentProfile = null;
+    let productsMap = {};
+
+    // Elemen DOM
+    const loadingScreen = document.getElementById("loadingScreen");
+    const appContent = document.getElementById("appContent");
+    const konveksiNameEl = document.getElementById("konveksiName");
+    const userNameEl = document.getElementById("userName");
+    const todayTextEl = document.getElementById("todayText");
+    const btnLogout = document.getElementById("btnLogout");
+
+    const entryForm = document.getElementById("entryForm");
+    const tanggalInput = document.getElementById("tanggal");
+    const productSelect = document.getElementById("productSelect");
+    const stageRadios = document.querySelectorAll('input[name="tahap"]');
+    const ratePotongLabel = document.getElementById("ratePotongLabel");
+    const rateJahitLabel = document.getElementById("rateJahitLabel");
+    const jumlahBagusInput = document.getElementById("jumlahBagus");
+    const jumlahRijekInput = document.getElementById("jumlahRijek");
+    const catatanInput = document.getElementById("catatan");
+    const estimateDetail = document.getElementById("estimateDetail");
+    const estimateValue = document.getElementById("estimateValue");
+    const btnSubmit = document.getElementById("btnSubmit");
+    const formAlert = document.getElementById("formAlert");
+
+    const filterStart = document.getElementById("filterStart");
+    const filterEnd = document.getElementById("filterEnd");
+    const chipBtns = document.querySelectorAll(".chip-btn");
+    const btnRefresh = document.getElementById("btnRefresh");
+    const statPotong = document.getElementById("statPotong");
+    const statJahit = document.getElementById("statJahit");
+    const statUpah = document.getElementById("statUpah");
+    const statRijekInfo = document.getElementById("statRijekInfo");
+    const historyAlert = document.getElementById("historyAlert");
+    const historyList = document.getElementById("historyList");
+
+    // Utilitas format
+    function formatRupiah(num) {
+      return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
+    }
+
+    function toISODate(date) {
+      const offset = date.getTimezoneOffset() * 60000;
+      return new Date(date.getTime() - offset).toISOString().slice(0, 10);
+    }
+
+    function formatDateID(iso) {
+      if (!iso) return "-";
+      const parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString("id-ID", {
+        weekday: "short",
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showAlert(el, msg, type = "danger") {
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+    }
+
+    function hideAlert(el) {
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    function getSelectedStage() {
+      const checked = document.querySelector('input[name="tahap"]:checked');
+      return checked ? checked.value : "jahit";
+    }
+
+    // Set rentang filter tanggal
+    function setQuickRange(range) {
+      const now = new Date();
+      const endISO = toISODate(now);
+      let startDate = new Date(now);
+
+      if (range === "week") {
+        startDate.setDate(now.getDate() - 6);
+      } else if (range === "month") {
+        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+
+      filterStart.value = toISODate(startDate);
+      filterEnd.value = endISO;
+
+      chipBtns.forEach((b) => b.classList.toggle("active", b.dataset.range === range));
+    }
+
+    // Perbarui label tarif & estimasi upah
+    function updateEstimate() {
+      const product = productsMap[productSelect.value];
+      if (!product) {
+        ratePotongLabel.textContent = "Rp 0 / pcs";
+        rateJahitLabel.textContent = "Rp 0 / pcs";
+        estimateDetail.textContent = "Pilih model terlebih dahulu";
+        estimateValue.textContent = "Rp 0";
+        return;
+      }
+
+      const tPotong = Number(product.tarifPotong) || 0;
+      const tJahit = Number(product.tarifJahit) || 0;
+      ratePotongLabel.textContent = `${formatRupiah(tPotong)} / pcs`;
+      rateJahitLabel.textContent = `${formatRupiah(tJahit)} / pcs`;
+
+      const tahap = getSelectedStage();
+      const tarif = tahap === "potong" ? tPotong : tJahit;
+      const bagus = Math.max(0, parseInt(jumlahBagusInput.value, 10) || 0);
+      const total = bagus * tarif;
+
+      estimateDetail.textContent = `${bagus.toLocaleString("id-ID")} pcs × ${formatRupiah(tarif)} (${tahap.toUpperCase()})`;
+      estimateValue.textContent = formatRupiah(total);
+    }
+
+    // Muat daftar model berstatus berjalan
+    async function loadProducts() {
+      productSelect.innerHTML = '<option value="">-- Memuat daftar model... --</option>';
+      productsMap = {};
+
+      const q = query(collection(db, "products"), where("status", "==", "berjalan"));
+      const snap = await getDocs(q);
+
+      const list = [];
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const item = { id: docSnap.id, ...data };
+        productsMap[docSnap.id] = item;
+        list.push(item);
+      });
+
+      list.sort((a, b) => (a.namaModel || "").localeCompare(b.namaModel || ""));
+
+      if (list.length === 0) {
+        productSelect.innerHTML = '<option value="">Belum ada model aktif</option>';
+        updateEstimate();
+        return;
+      }
+
+      productSelect.innerHTML = '<option value="">-- Pilih Model Pakaian --</option>';
+      list.forEach((p) => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.kodeModel ? `${p.kodeModel} - ${p.namaModel}` : p.namaModel;
+        productSelect.appendChild(opt);
+      });
+
+      updateEstimate();
+    }
+
+    // Muat riwayat pribadi (pakai filter periode agar hemat kuota, fallback otomatis jika index komposit belum ada)
+    async function loadHistory() {
+      hideAlert(historyAlert);
+      const start = filterStart.value;
+      const end = filterEnd.value;
+
+      if (start && end && start > end) {
+        showAlert(historyAlert, "Tanggal mulai tidak boleh lebih besar dari tanggal selesai.");
+        return;
+      }
+
+      historyList.innerHTML = '<div class="empty-state">Memuat data riwayat...</div>';
+
+      try {
+        let rows = [];
+        try {
+          const qIndexed = query(
+            collection(db, "entries"),
+            where("uid", "==", currentUser.uid),
+            where("tanggal", ">=", start),
+            where("tanggal", "<=", end)
+          );
+          const snap = await getDocs(qIndexed);
+          snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
+        } catch (indexErr) {
+          // Fallback aman jika composite index (uid + tanggal) belum dibuat di Firestore
+          const qSimple = query(
+            collection(db, "entries"),
+            where("uid", "==", currentUser.uid)
+          );
+          const snap = await getDocs(qSimple);
+          snap.forEach((d) => {
+            const data = d.data();
+            if ((!start || data.tanggal >= start) && (!end || data.tanggal <= end)) {
+              rows.push({ id: d.id, ...data });
+            }
+          });
+        }
+
+        // Urutkan terbaru di atas
+        rows.sort((a, b) => {
+          const dateCmp = (b.tanggal || "").localeCompare(a.tanggal || "");
+          if (dateCmp !== 0) return dateCmp;
+          const tA = a.createdAt && a.createdAt.seconds ? a.createdAt.seconds : 0;
+          const tB = b.createdAt && b.createdAt.seconds ? b.createdAt.seconds : 0;
+          return tB - tA;
+        });
+
+        let totalPotong = 0;
+        let totalJahit = 0;
+        let totalRijek = 0;
+        let totalUpah = 0;
+
+        rows.forEach((r) => {
+          const bagus = Number(r.jumlahBagus) || 0;
+          const rijek = Number(r.jumlahRijek) || 0;
+          const nominal = Number(r.totalNominal) || 0;
+          if (r.tahap === "potong") totalPotong += bagus;
+          if (r.tahap === "jahit") totalJahit += bagus;
+          totalRijek += rijek;
+          totalUpah += nominal;
+        });
+
+        statPotong.textContent = `${totalPotong.toLocaleString("id-ID")} pcs`;
+        statJahit.textContent = `${totalJahit.toLocaleString("id-ID")} pcs`;
+        statUpah.textContent = formatRupiah(totalUpah);
+        statRijekInfo.textContent = `Total rijek pada periode ini: ${totalRijek.toLocaleString("id-ID")} pcs (${rows.length} setoran)`;
+
+        if (rows.length === 0) {
+          historyList.innerHTML = '<div class="empty-state">Belum ada setoran pada rentang tanggal ini.</div>';
+          return;
+        }
+
+        historyList.innerHTML = rows.map((r) => {
+          const badgeClass = r.tahap === "potong" ? "badge-potong" : "badge-jahit";
+          const jam = r.createdAt && r.createdAt.toDate
+            ? r.createdAt.toDate().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+            : "";
+          const rijekHtml = Number(r.jumlahRijek) > 0
+            ? ` • <span class="rijek-tag">Rijek: ${Number(r.jumlahRijek).toLocaleString("id-ID")} pcs</span>`
+            : "";
+          const noteHtml = r.catatan
+            ? `<div class="entry-note">Catatan: ${escapeHtml(r.catatan)}</div>`
+            : "";
+
+          return `
+            <article class="entry-item">
+              <div class="entry-top">
+                <div>
+                  <h3 class="entry-model">${escapeHtml(r.namaModel)}</h3>
+                  <div class="entry-date">${formatDateID(r.tanggal)}${jam ? ` • ${jam} WIB` : ""}</div>
+                </div>
+                <span class="badge ${badgeClass}">${escapeHtml(r.tahap)}</span>
+              </div>
+              <div class="entry-mid">
+                <div>
+                  <strong>${Number(r.jumlahBagus).toLocaleString("id-ID")} pcs</strong> × ${formatRupiah(r.tarifSatuan)}${rijekHtml}
+                </div>
+                <div class="entry-nominal">${formatRupiah(r.totalNominal)}</div>
+              </div>
+              ${noteHtml}
+            </article>
+          `;
+        }).join("");
+      } catch (err) {
+        console.error("Load history error:", err);
+        historyList.innerHTML = '<div class="empty-state">Gagal memuat riwayat.</div>';
+        showAlert(historyAlert, "Gagal mengambil data riwayat. Periksa koneksi internet Anda.");
+      }
+    }
+
+    // Event Listeners Form
+    productSelect.addEventListener("change", updateEstimate);
+    stageRadios.forEach((r) => r.addEventListener("change", updateEstimate));
+    jumlahBagusInput.addEventListener("input", updateEstimate);
+
+    entryForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert(formAlert);
+
+      const productId = productSelect.value;
+      const product = productsMap[productId];
+      if (!product) {
+        showAlert(formAlert, "Silakan pilih model pakaian terlebih dahulu.");
+        return;
+      }
+
+      const rawBagus = jumlahBagusInput.value.trim();
+      const rawRijek = jumlahRijekInput.value.trim() === "" ? "0" : jumlahRijekInput.value.trim();
+
+      if (rawBagus === "" || !/^\d+$/.test(rawBagus) || !/^\d+$/.test(rawRijek)) {
+        showAlert(formAlert, "Jumlah bagus dan rijek harus berupa angka bulat positif (tidak boleh minus atau koma).");
+        return;
+      }
+
+      const jumlahBagus = parseInt(rawBagus, 10);
+      const jumlahRijek = parseInt(rawRijek, 10);
+
+      if (jumlahBagus === 0 && jumlahRijek === 0) {
+        showAlert(formAlert, "Isi minimal 1 pcs pada jumlah bagus atau jumlah rijek.");
+        return;
+      }
+
+      const tahap = getSelectedStage();
+      const tarifSatuan = tahap === "potong"
+        ? (Number(product.tarifPotong) || 0)
+        : (Number(product.tarifJahit) || 0);
+      const totalNominal = jumlahBagus * tarifSatuan;
+      const tanggal = toISODate(new Date());
+      const catatan = catatanInput.value.trim();
+
+      const konfirmasi = confirm(
+        `Kirim setoran ini?\n\n` +
+        `Model: ${product.namaModel}\n` +
+        `Tahap: ${tahap.toUpperCase()}\n` +
+        `Bagus: ${jumlahBagus} pcs\n` +
+        `Rijek: ${jumlahRijek} pcs\n` +
+        `Estimasi Upah: ${formatRupiah(totalNominal)}\n\n` +
+        `Data yang sudah dikirim tidak dapat diubah sendiri.`
+      );
+      if (!konfirmasi) return;
+
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = "Menyimpan...";
+
+      try {
+        await addDoc(collection(db, "entries"), {
+          uid: currentUser.uid,
+          namaKaryawan: currentProfile.namaLengkap || currentUser.email,
+          tanggal: tanggal,
+          productId: productId,
+          namaModel: product.namaModel,
+          tahap: tahap,
+          jumlahBagus: jumlahBagus,
+          jumlahRijek: jumlahRijek,
+          tarifSatuan: tarifSatuan,
+          totalNominal: totalNominal,
+          catatan: catatan,
+          createdAt: serverTimestamp()
+        });
+
+        jumlahBagusInput.value = "";
+        jumlahRijekInput.value = "0";
+        catatanInput.value = "";
+        tanggalInput.value = tanggal;
+        updateEstimate();
+
+        showAlert(
+          formAlert,
+          `Setoran berhasil dikirim: ${jumlahBagus} pcs ${product.namaModel} (${tahap.toUpperCase()}) — ${formatRupiah(totalNominal)}.`,
+          "ok"
+        );
+
+        await loadHistory();
+      } catch (err) {
+        console.error("Submit entry error:", err);
+        showAlert(formAlert, `Gagal menyimpan setoran (${err.code || "error"}). Coba lagi.`);
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = "Kirim Setoran";
+      }
+    });
+
+    // Event Listeners Filter
+    chipBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setQuickRange(btn.dataset.range);
+        loadHistory();
+      });
+    });
+
+    filterStart.addEventListener("change", () => {
+      chipBtns.forEach((b) => b.classList.remove("active"));
+    });
+    filterEnd.addEventListener("change", () => {
+      chipBtns.forEach((b) => b.classList.remove("active"));
+    });
+    btnRefresh.addEventListener("click", loadHistory);
+
+    // Keluar
+    btnLogout.addEventListener("click", async () => {
+      if (!confirm("Keluar dari akun sekarang?")) return;
+      await signOut(auth);
+      window.location.replace("index.html");
+    });
+
+    // Inisialisasi Auth Guard
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        window.location.replace("index.html");
+        return;
+      }
+
+      try {
+        const [userSnap, configSnap] = await Promise.all([
+          getDoc(doc(db, "users", user.uid)),
+          getDoc(doc(db, "config", "app"))
+        ]);
+
+        if (!userSnap.exists()) {
+          await signOut(auth);
+          window.location.replace("index.html");
+          return;
+        }
+
+        const profile = userSnap.data();
+        const config = configSnap.exists() ? configSnap.data() : { status: "aktif" };
+
+        if (profile.aktif !== true) {
+          await signOut(auth);
+          window.location.replace("index.html");
+          return;
+        }
+
+        if (profile.peran === "admin") {
+          window.location.replace("admin.html");
+          return;
+        }
+
+        if (config.status === "ditangguhkan") {
+          window.location.replace("index.html");
+          return;
+        }
+
+        currentUser = user;
+        currentProfile = profile;
+
+        const todayISO = toISODate(new Date());
+        konveksiNameEl.textContent = config.namaKonveksi || "Sistem Konveksi";
+        userNameEl.textContent = profile.namaLengkap || profile.username || "Penjahit";
+        todayTextEl.textContent = formatDateID(todayISO);
+        tanggalInput.value = todayISO;
+
+        setQuickRange("month");
+        await Promise.all([loadProducts(), loadHistory()]);
+
+        loadingScreen.style.display = "none";
+        appContent.style.display = "block";
+      } catch (err) {
+        console.error("Init error:", err);
+        loadingScreen.innerHTML = `
+          <strong style="color:#b91c1c;">Gagal memuat halaman</strong>
+          <p style="font-size:0.86rem; color:#64748b; max-width:320px;">Periksa koneksi internet lalu muat ulang browser.</p>
+          <button onclick="location.reload()" style="padding:10px 18px; border:none; border-radius:10px; background:#0f766e; color:#fff; font-weight:600;">Muat Ulang</button>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>

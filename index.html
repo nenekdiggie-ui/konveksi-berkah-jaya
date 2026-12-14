@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Masuk - Sistem Manajemen Konveksi</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #f0fdfa;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+      --ok-border: #bbf7d0;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: linear-gradient(160deg, #f0fdfa 0%, var(--bg) 55%, #e2e8f0 100%);
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 28px 24px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    .brand {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .brand-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.28);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .alert {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      line-height: 1.45;
+      margin-bottom: 16px;
+      border: 1px solid transparent;
+    }
+
+    .alert.show { display: block; }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
+    .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 13px 14px;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="password"].has-toggle,
+    input[type="text"].has-toggle {
+      padding-right: 72px;
+    }
+
+    input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 6px 8px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .toggle-pass:hover {
+      background: var(--primary-soft);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 11px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--primary);
+      transition: background 0.15s, transform 0.05s;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:active:not(:disabled) { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      margin-top: 10px;
+    }
+
+    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+
+    .helper-row {
+      margin-top: 14px;
+      text-align: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+      text-decoration: underline;
+    }
+
+    .footer-note {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-light);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .center-box {
+      text-align: center;
+      padding: 12px 4px;
+    }
+
+    .spinner {
+      width: 38px;
+      height: 38px;
+      border: 4px solid var(--border-light);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .suspend-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .suspend-box {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.9rem;
+      color: #334155;
+      line-height: 1.55;
+      margin: 12px 0 18px;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- 1. TAMPILAN LOADING SESI -->
+    <section id="loadingView" class="view active center-box">
+      <div class="spinner" aria-hidden="true"></div>
+      <p style="margin:0; font-weight:600; color:#334155;">Memeriksa sesi login...</p>
+      <p style="margin:4px 0 0; font-size:0.84rem; color:var(--muted);">Mohon tunggu sebentar</p>
+    </section>
+
+    <!-- 2. TAMPILAN FORM LOGIN -->
+    <section id="loginView" class="view">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <!-- Ikon sederhana (bisa diganti logo klien nanti) -->
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+          </svg>
+        </div>
+        <h1>Manajemen Konveksi</h1>
+        <p>Masuk untuk mencatat &amp; memantau produksi</p>
+      </div>
+
+      <div id="protocolAlert" class="alert alert-warn">
+        <strong>Peringatan:</strong> Halaman dibuka lewat <code>file://</code>. Jalankan melalui server lokal (<code>localhost</code>) atau link web agar login berfungsi normal.
+      </div>
+
+      <div id="loginAlert" class="alert" role="alert"></div>
+
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="identifier">Username atau Email</label>
+          <input
+            type="text"
+            id="identifier"
+            name="username"
+            placeholder="Contoh: penjahit01 atau email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="password">Kata Sandi</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              class="has-toggle"
+              placeholder="Masukkan kata sandi"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" id="togglePass" class="toggle-pass">Lihat</button>
+          </div>
+        </div>
+
+        <button type="submit" id="btnLogin" class="btn">Masuk</button>
+      </form>
+
+      <div class="helper-row">
+        <button type="button" id="btnShowReset" class="link-btn">Lupa kata sandi?</button>
+      </div>
+
+      <div class="footer-note">
+        Akses internal khusus tim konveksi.<br />
+        Kendala akun? Hubungi Admin / Bos.
+      </div>
+    </section>
+
+    <!-- 3. TAMPILAN RESET SANDI -->
+    <section id="resetView" class="view">
+      <div class="brand" style="margin-bottom:18px;">
+        <h1 style="font-size:1.2rem;">Reset Kata Sandi</h1>
+        <p>Kirim tautan atur ulang ke email aktif yang tertaut</p>
+      </div>
+
+      <div id="resetAlert" class="alert" role="alert"></div>
+
+      <form id="resetForm" novalidate>
+        <div class="field">
+          <label for="resetIdentifier">Username atau Email</label>
+          <input
+            type="text"
+            id="resetIdentifier"
+            placeholder="Masukkan username atau email"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+        </div>
+
+        <button type="submit" id="btnSendReset" class="btn">Kirim Link Reset</button>
+        <button type="button" id="btnBackLogin" class="btn btn-outline">Kembali ke Login</button>
+      </form>
+
+      <div class="footer-note">
+        Catatan: Jika akun memakai email internal (<code>.local</code>) tanpa kotak masuk, minta Admin untuk meresetkan sandi.
+      </div>
+    </section>
+
+    <!-- 4. TAMPILAN SUSPEND MODE -->
+    <section id="suspendView" class="view center-box">
+      <span class="suspend-badge">Akses Ditangguhkan</span>
+      <h2 id="suspendTitle" style="margin:0; font-size:1.2rem;">Konveksi</h2>
+      <div id="suspendMessage" class="suspend-box">
+        Akses aplikasi sedang ditangguhkan sementara. Silakan hubungi pengelola.
+      </div>
+      <p id="suspendContact" style="font-size:0.84rem; color:var(--muted); margin:0 0 18px;"></p>
+      <button type="button" id="btnLogoutSuspend" class="btn btn-outline">Keluar / Ganti Akun</button>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      sendPasswordResetEmail,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    // Konfigurasi Firebase proyek konveksi-berkah-jaya
+    const firebaseConfig = {
+      apiKey: "AIzaSyBaxx7Gw8EsofawYHqIOadcLxuX0wKElPQ",
+      authDomain: "konveksi-berkah-jaya.firebaseapp.com",
+      projectId: "konveksi-berkah-jaya",
+      storageBucket: "konveksi-berkah-jaya.firebasestorage.app",
+      messagingSenderId: "981398034029",
+      appId: "1:981398034029:web:bf099bf2734261093b5164"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // Elemen tampilan
+    const views = {
+      loading: document.getElementById("loadingView"),
+      login: document.getElementById("loginView"),
+      reset: document.getElementById("resetView"),
+      suspend: document.getElementById("suspendView")
+    };
+
+    const loginForm = document.getElementById("loginForm");
+    const identifierInput = document.getElementById("identifier");
+    const passwordInput = document.getElementById("password");
+    const togglePassBtn = document.getElementById("togglePass");
+    const btnLogin = document.getElementById("btnLogin");
+    const loginAlert = document.getElementById("loginAlert");
+
+    const resetForm = document.getElementById("resetForm");
+    const resetIdentifierInput = document.getElementById("resetIdentifier");
+    const btnSendReset = document.getElementById("btnSendReset");
+    const resetAlert = document.getElementById("resetAlert");
+
+    const btnShowReset = document.getElementById("btnShowReset");
+    const btnBackLogin = document.getElementById("btnBackLogin");
+    const btnLogoutSuspend = document.getElementById("btnLogoutSuspend");
+
+    if (location.protocol === "file:") {
+      document.getElementById("protocolAlert").classList.add("show");
+    }
+
+    function showView(name) {
+      Object.entries(views).forEach(([key, el]) => {
+        el.classList.toggle("active", key === name);
+      });
+    }
+
+    function showAlert(el, msg, type = "danger") {
+      el.className = `alert alert-${type} show`;
+      el.textContent = msg;
+    }
+
+    function hideAlert(el) {
+      el.className = "alert";
+      el.textContent = "";
+    }
+
+    function mapAuthError(code) {
+      switch (code) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          return "Username/email atau kata sandi salah. Periksa kembali lalu coba lagi.";
+        case "auth/invalid-email":
+          return "Format email tidak valid.";
+        case "auth/too-many-requests":
+          return "Terlalu banyak percobaan gagal. Tunggu beberapa menit lalu coba lagi.";
+        case "auth/network-request-failed":
+          return "Koneksi internet bermasalah. Periksa sinyal HP/WiFi Anda.";
+        default:
+          return `Gagal masuk (${code || "unknown"}). Coba lagi sebentar.`;
+      }
+    }
+
+    // Ubah username menjadi email via koleksi directory/{username}
+    async function resolveEmail(rawInput) {
+      const cleaned = rawInput.trim().toLowerCase();
+      if (!cleaned) {
+        throw { custom: "Masukkan username atau email terlebih dahulu." };
+      }
+      if (cleaned.includes("@")) {
+        return cleaned;
+      }
+      const dirSnap = await getDoc(doc(db, "directory", cleaned));
+      if (!dirSnap.exists()) {
+        throw { custom: `Username "${cleaned}" tidak ditemukan.` };
+      }
+      const email = dirSnap.data().email;
+      if (!email) {
+        throw { custom: "Data email untuk username ini belum lengkap. Hubungi Admin." };
+      }
+      return email;
+    }
+
+    // Cek peran, status aktif, dan Suspend Mode setelah berhasil login
+    async function routeAuthenticatedUser(user) {
+      try {
+        const [userSnap, configSnap] = await Promise.all([
+          getDoc(doc(db, "users", user.uid)),
+          getDoc(doc(db, "config", "app"))
+        ]);
+
+        if (!userSnap.exists()) {
+          await signOut(auth);
+          showView("login");
+          showAlert(loginAlert, "Profil akun belum terdaftar di database. Hubungi Admin.");
+          return;
+        }
+
+        const userData = userSnap.data();
+        const configData = configSnap.exists() ? configSnap.data() : { status: "aktif" };
+
+        if (userData.aktif !== true) {
+          await signOut(auth);
+          showView("login");
+          showAlert(loginAlert, "Akun Anda sedang dinonaktifkan. Silakan hubungi Admin / Bos.");
+          return;
+        }
+
+        const peran = userData.peran;
+
+        // Admin tetap bisa masuk meskipun status aplikasi ditangguhkan
+        if (configData.status === "ditangguhkan" && peran !== "admin") {
+          document.getElementById("suspendTitle").textContent =
+            configData.namaKonveksi || "Sistem Konveksi";
+          document.getElementById("suspendMessage").textContent =
+            configData.pesanSuspend ||
+            "Akses aplikasi sedang ditangguhkan sementara. Silakan hubungi pengelola.";
+          document.getElementById("suspendContact").textContent =
+            configData.kontak ? `Kontak pengelola: ${configData.kontak}` : "";
+          showView("suspend");
+          return;
+        }
+
+        if (peran === "admin") {
+          window.location.replace("admin.html");
+        } else if (peran === "karyawan") {
+          window.location.replace("karyawan.html");
+        } else {
+          await signOut(auth);
+          showView("login");
+          showAlert(loginAlert, "Peran akun tidak dikenali. Hubungi Admin.");
+        }
+      } catch (err) {
+        console.error("Routing error:", err);
+        await signOut(auth);
+        showView("login");
+        showAlert(loginAlert, "Gagal memuat data akun. Pastikan koneksi stabil dan Rules Firestore sudah benar.");
+      }
+    }
+
+    // Pantau status login saat halaman dibuka
+    let isSubmitting = false;
+    onAuthStateChanged(auth, async (user) => {
+      if (isSubmitting) return;
+      if (user) {
+        showView("loading");
+        await routeAuthenticatedUser(user);
+      } else {
+        showView("login");
+      }
+    });
+
+    // Tampilkan / sembunyikan kata sandi
+    togglePassBtn.addEventListener("click", () => {
+      const hidden = passwordInput.type === "password";
+      passwordInput.type = hidden ? "text" : "password";
+      togglePassBtn.textContent = hidden ? "Tutup" : "Lihat";
+    });
+
+    // Proses Login
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert(loginAlert);
+
+      const rawId = identifierInput.value;
+      const pass = passwordInput.value;
+
+      if (!rawId.trim() || !pass) {
+        showAlert(loginAlert, "Username/email dan kata sandi wajib diisi.");
+        return;
+      }
+
+      isSubmitting = true;
+      btnLogin.disabled = true;
+      btnLogin.textContent = "Memeriksa...";
+
+      try {
+        const email = await resolveEmail(rawId);
+        const cred = await signInWithEmailAndPassword(auth, email, pass);
+        btnLogin.textContent = "Mengarahkan...";
+        await routeAuthenticatedUser(cred.user);
+      } catch (err) {
+        console.error("Login error:", err);
+        const msg = err.custom ? err.custom : mapAuthError(err.code);
+        showAlert(loginAlert, msg);
+      } finally {
+        isSubmitting = false;
+        btnLogin.disabled = false;
+        btnLogin.textContent = "Masuk";
+      }
+    });
+
+    // Navigasi Reset Sandi
+    btnShowReset.addEventListener("click", () => {
+      hideAlert(resetAlert);
+      resetIdentifierInput.value = identifierInput.value.trim();
+      showView("reset");
+    });
+
+    btnBackLogin.addEventListener("click", () => {
+      hideAlert(loginAlert);
+      showView("login");
+    });
+
+    // Kirim email reset sandi
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideAlert(resetAlert);
+
+      btnSendReset.disabled = true;
+      btnSendReset.textContent = "Mengirim...";
+
+      try {
+        const email = await resolveEmail(resetIdentifierInput.value);
+        if (email.endsWith(".local")) {
+          showAlert(
+            resetAlert,
+            `Akun ini memakai email internal (${email}) yang tidak memiliki kotak masuk. Silakan hubungi Admin / Bos untuk mengganti kata sandi.`,
+            "warn"
+          );
+          return;
+        }
+        await sendPasswordResetEmail(auth, email);
+        showAlert(
+          resetAlert,
+          `Tautan reset kata sandi telah dikirim ke ${email}. Periksa kotak masuk atau folder Spam.`,
+          "ok"
+        );
+      } catch (err) {
+        console.error("Reset error:", err);
+        const msg = err.custom ? err.custom : mapAuthError(err.code);
+        showAlert(resetAlert, msg);
+      } finally {
+        btnSendReset.disabled = false;
+        btnSendReset.textContent = "Kirim Link Reset";
+      }
+    });
+
+    // Keluar dari layar Suspend
+    btnLogoutSuspend.addEventListener("click", async () => {
+      await signOut(auth);
+      passwordInput.value = "";
+      showView("login");
+    });
+  </script>
+</body>
+</html>
