@@ -233,6 +233,75 @@
       line-height: 1.45;
     }
 
+    /* Accordion (Menu Lipat Tab Backup & Pengaturan) */
+    details.acc-card {
+      background: var(--card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+
+    details.acc-card summary.acc-head {
+      list-style: none;
+      cursor: pointer;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    details.acc-card summary.acc-head::-webkit-details-marker {
+      display: none;
+    }
+
+    details.acc-card summary.acc-head:hover {
+      background: #f8fafc;
+    }
+
+    details.acc-card[open] summary.acc-head {
+      background: var(--primary-soft);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .acc-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+    }
+
+    details.acc-card[open] .acc-title {
+      color: var(--primary);
+    }
+
+    .acc-sub {
+      font-size: 0.79rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .acc-arrow {
+      font-size: 1.05rem;
+      color: var(--muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    details.acc-card[open] .acc-arrow {
+      transform: rotate(90deg);
+      color: var(--primary);
+    }
+
+    .acc-body {
+      padding: 16px;
+    }
+
     .sub-box {
       border: 1px solid var(--border-light);
       border-radius: 12px;
@@ -893,154 +962,187 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: BACKUP & PENGATURAN ==================== -->
+      <!-- ==================== TAB 4: BACKUP & PENGATURAN (ACCORDION) ==================== -->
       <section id="tab-backup" class="tab-panel">
-        <!-- FITUR BARU: TAUTKAN GMAIL & KEAMANAN AKUN ADMIN -->
-        <div class="card">
-          <h2 class="card-title">Tautkan Gmail &amp; Keamanan Akun Admin</h2>
-          <p class="card-sub">
-            Tautkan akun Admin ke alamat <strong>Gmail asli</strong> dengan verifikasi email otomatis agar fitur <em>Lupa kata sandi</em> dapat mengirim tautan reset ke kotak masuk Anda.
-          </p>
+        <p style="margin:0 0 12px; font-size:0.84rem; color:var(--muted);">
+          Pilih menu di bawah untuk membuka pengaturannya:
+        </p>
 
-          <div class="account-info-bar">
+        <!-- ACCORDION 1: TAUTKAN GMAIL & KEAMANAN AKUN ADMIN -->
+        <details class="acc-card" name="settings-acc">
+          <summary class="acc-head">
             <div>
-              <span style="color:var(--muted);">Email Login Saat Ini:</span>
-              <strong id="adminEmailDisplay">-</strong>
-              <span style="color:var(--muted); margin-left:6px;">(Username: <code id="adminUsernameDisplay">-</code>)</span>
+              <span class="acc-title">Tautkan Gmail &amp; Keamanan Akun Admin</span>
+              <span id="accEmailHint" class="acc-sub">Hubungkan Gmail asli untuk reset sandi &amp; ubah kata sandi</span>
             </div>
-            <span id="accountEmailBadge" class="badge badge-warn">Memeriksa...</span>
-          </div>
-
-          <div id="accountAlert" class="alert" role="alert"></div>
-
-          <div class="grid-2">
-            <!-- Form Tautkan / Ganti Gmail -->
-            <div class="sub-box">
-              <h3>1. Tautkan / Ganti ke Gmail Asli</h3>
-              <p class="card-sub" style="margin-bottom:10px;">
-                Sistem akan mengirim tautan verifikasi resmi ke Gmail baru Anda.
-              </p>
-              <form id="linkGmailForm" novalidate>
-                <div class="field">
-                  <label for="newGmailInput">Alamat Gmail Baru</label>
-                  <input type="email" id="newGmailInput" placeholder="contoh: namaanda@gmail.com" autocomplete="email" required />
-                </div>
-                <div class="field">
-                  <label for="gmailCurrentPass">Kata Sandi Saat Ini (Konfirmasi)</label>
-                  <input type="password" id="gmailCurrentPass" placeholder="Masukkan sandi login sekarang" autocomplete="current-password" required />
-                </div>
-                <div class="btn-row">
-                  <button type="submit" id="btnSendVerifyEmail" class="btn">Kirim Link Verifikasi Gmail</button>
-                  <button type="button" id="btnSyncEmail" class="btn btn-outline">Sinkronkan Status</button>
-                </div>
-              </form>
+            <span class="acc-arrow">&#9656;</span>
+          </summary>
+          <div class="acc-body">
+            <div class="account-info-bar">
+              <div>
+                <span style="color:var(--muted);">Email Login Saat Ini:</span>
+                <strong id="adminEmailDisplay">-</strong>
+                <span style="color:var(--muted); margin-left:6px;">(Username: <code id="adminUsernameDisplay">-</code>)</span>
+              </div>
+              <span id="accountEmailBadge" class="badge badge-warn">Memeriksa...</span>
             </div>
 
-            <!-- Form Ganti Kata Sandi Langsung -->
-            <div class="sub-box">
-              <h3>2. Ganti Kata Sandi Langsung</h3>
-              <p class="card-sub" style="margin-bottom:10px;">
-                Ubah kata sandi akun Admin kapan saja tanpa perlu menunggu email.
-              </p>
-              <form id="changePassForm" novalidate>
-                <div class="field">
-                  <label for="oldPassInput">Kata Sandi Lama</label>
-                  <input type="password" id="oldPassInput" placeholder="Kata sandi sekarang" autocomplete="current-password" required />
-                </div>
-                <div class="field">
-                  <label for="newPassInput">Kata Sandi Baru (Min. 6 karakter)</label>
-                  <input type="password" id="newPassInput" placeholder="Ketik kata sandi baru" autocomplete="new-password" required />
-                </div>
-                <button type="submit" id="btnChangePass" class="btn btn-secondary">Simpan Kata Sandi Baru</button>
-              </form>
-            </div>
-          </div>
-        </div>
+            <div id="accountAlert" class="alert" role="alert"></div>
 
-        <div class="card">
-          <h2 class="card-title">Backup &amp; Restore Data Manual</h2>
-          <p class="card-sub">
-            Paket cloud gratis tidak memiliki auto-backup otomatis. Biasakan mengunduh backup ke <strong>Google Drive</strong> minimal <strong>seminggu sekali</strong> (tiap selesai rekap gajian).
-          </p>
-
-          <div id="backupAlert" class="alert" role="alert"></div>
-
-          <div class="btn-row" style="margin-bottom:18px;">
-            <button type="button" id="btnBackupExcel" class="btn">Download Backup Excel (Semua Data)</button>
-            <button type="button" id="btnBackupJson" class="btn btn-secondary">Download Backup JSON (Cadangan Mentah)</button>
-          </div>
-
-          <hr style="border:none; border-top:1px solid var(--border-light); margin:16px 0;" />
-
-          <h3 style="margin:0 0 4px; font-size:0.98rem;">Restore Data dari File JSON</h3>
-          <p class="card-sub">Pilih file <code>.json</code> hasil backup sebelumnya. Sistem akan menampilkan pratinjau jumlah data sebelum memulihkan.</p>
-
-          <div class="field">
-            <input type="file" id="restoreFileInput" accept=".json,application/json" />
-          </div>
-          <div id="restorePreview" class="preview-box"></div>
-          <button type="button" id="btnDoRestore" class="btn btn-warn" style="display:none;">Pulihkan Data Sekarang (Konfirmasi Ganda)</button>
-        </div>
-
-        <div class="card">
-          <h2 class="card-title">Pengaturan Konveksi &amp; Suspend Mode</h2>
-          <p class="card-sub">Identitas ini tampil pada kop laporan PDF dan slip upah. Data klien tetap aman jika akses ditangguhkan.</p>
-
-          <div id="configAlert" class="alert" role="alert"></div>
-
-          <form id="configForm">
             <div class="grid-2">
-              <div class="field">
-                <label for="cfgNama">Nama Konveksi</label>
-                <input type="text" id="cfgNama" required />
+              <div class="sub-box">
+                <h3>1. Tautkan / Ganti ke Gmail Asli</h3>
+                <p class="card-sub" style="margin-bottom:10px;">
+                  Sistem akan mengirim tautan verifikasi resmi ke Gmail baru Anda.
+                </p>
+                <form id="linkGmailForm" novalidate>
+                  <div class="field">
+                    <label for="newGmailInput">Alamat Gmail Baru</label>
+                    <input type="email" id="newGmailInput" placeholder="contoh: namaanda@gmail.com" autocomplete="email" required />
+                  </div>
+                  <div class="field">
+                    <label for="gmailCurrentPass">Kata Sandi Saat Ini (Konfirmasi)</label>
+                    <input type="password" id="gmailCurrentPass" placeholder="Masukkan sandi login sekarang" autocomplete="current-password" required />
+                  </div>
+                  <div class="btn-row">
+                    <button type="submit" id="btnSendVerifyEmail" class="btn">Kirim Link Verifikasi Gmail</button>
+                    <button type="button" id="btnSyncEmail" class="btn btn-outline">Sinkronkan Status</button>
+                  </div>
+                </form>
               </div>
-              <div class="field">
-                <label for="cfgKontak">Nomor Kontak / WA</label>
-                <input type="text" id="cfgKontak" />
+
+              <div class="sub-box">
+                <h3>2. Ganti Kata Sandi Langsung</h3>
+                <p class="card-sub" style="margin-bottom:10px;">
+                  Ubah kata sandi akun Admin kapan saja (tanpa kirim email notifikasi).
+                </p>
+                <form id="changePassForm" novalidate>
+                  <div class="field">
+                    <label for="oldPassInput">Kata Sandi Lama</label>
+                    <input type="password" id="oldPassInput" placeholder="Kata sandi sekarang" autocomplete="current-password" required />
+                  </div>
+                  <div class="field">
+                    <label for="newPassInput">Kata Sandi Baru (Min. 6 karakter)</label>
+                    <input type="password" id="newPassInput" placeholder="Ketik kata sandi baru" autocomplete="new-password" required />
+                  </div>
+                  <button type="submit" id="btnChangePass" class="btn btn-secondary">Simpan Kata Sandi Baru</button>
+                </form>
               </div>
             </div>
+          </div>
+        </details>
+
+        <!-- ACCORDION 2: BACKUP & RESTORE DATA MANUAL -->
+        <details class="acc-card" name="settings-acc">
+          <summary class="acc-head">
+            <div>
+              <span class="acc-title">Backup &amp; Restore Data Manual</span>
+              <span class="acc-sub">Unduh cadangan Excel / JSON ke Google Drive atau pulihkan data</span>
+            </div>
+            <span class="acc-arrow">&#9656;</span>
+          </summary>
+          <div class="acc-body">
+            <p class="card-sub">
+              Paket cloud gratis tidak memiliki auto-backup otomatis. Biasakan mengunduh backup ke <strong>Google Drive</strong> minimal <strong>seminggu sekali</strong> (tiap selesai rekap gajian).
+            </p>
+
+            <div id="backupAlert" class="alert" role="alert"></div>
+
+            <div class="btn-row" style="margin-bottom:18px;">
+              <button type="button" id="btnBackupExcel" class="btn">Download Backup Excel (Semua Data)</button>
+              <button type="button" id="btnBackupJson" class="btn btn-secondary">Download Backup JSON (Cadangan Mentah)</button>
+            </div>
+
+            <hr style="border:none; border-top:1px solid var(--border-light); margin:16px 0;" />
+
+            <h3 style="margin:0 0 4px; font-size:0.96rem;">Restore Data dari File JSON</h3>
+            <p class="card-sub">Pilih file <code>.json</code> hasil backup sebelumnya. Sistem akan menampilkan pratinjau jumlah data sebelum memulihkan.</p>
+
             <div class="field">
-              <label for="cfgAlamat">Alamat Lengkap</label>
-              <input type="text" id="cfgAlamat" />
+              <input type="file" id="restoreFileInput" accept=".json,application/json" />
             </div>
-            <div class="grid-2">
-              <div class="field">
-                <label for="cfgStatus">Status Aplikasi</label>
-                <select id="cfgStatus">
-                  <option value="aktif">Aktif (Normal)</option>
-                  <option value="ditangguhkan">Ditangguhkan (Suspend Mode - Penjahit diblokir)</option>
-                </select>
-              </div>
-              <div class="field">
-                <label for="cfgPesanSuspend">Pesan saat Ditangguhkan</label>
-                <input type="text" id="cfgPesanSuspend" />
-              </div>
-            </div>
-            <button type="submit" id="btnSaveConfig" class="btn">Simpan Pengaturan</button>
-          </form>
-        </div>
-
-        <div class="card">
-          <h2 class="card-title">Daftar Akun Pengguna</h2>
-          <p class="card-sub">Nonaktifkan akun jika penjahit sudah berhenti bekerja agar tidak bisa login (histori gaji tetap tersimpan).</p>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nama Lengkap</th>
-                  <th>Username</th>
-                  <th>Email</th>
-                  <th class="center">Peran</th>
-                  <th class="center">Status</th>
-                  <th class="center">Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="usersTableBody">
-                <tr><td colspan="6" class="center" style="padding:20px; color:var(--muted);">Memuat daftar akun...</td></tr>
-              </tbody>
-            </table>
+            <div id="restorePreview" class="preview-box"></div>
+            <button type="button" id="btnDoRestore" class="btn btn-warn" style="display:none;">Pulihkan Data Sekarang (Konfirmasi Ganda)</button>
           </div>
-        </div>
+        </details>
+
+        <!-- ACCORDION 3: PENGATURAN KONVEKSI & SUSPEND MODE -->
+        <details class="acc-card" name="settings-acc">
+          <summary class="acc-head">
+            <div>
+              <span class="acc-title">Pengaturan Konveksi &amp; Suspend Mode</span>
+              <span class="acc-sub">Edit nama, alamat, kontak kop laporan PDF, dan status aplikasi</span>
+            </div>
+            <span class="acc-arrow">&#9656;</span>
+          </summary>
+          <div class="acc-body">
+            <p class="card-sub">Identitas ini tampil pada kop laporan PDF dan slip upah. Data klien tetap aman jika akses ditangguhkan.</p>
+
+            <div id="configAlert" class="alert" role="alert"></div>
+
+            <form id="configForm">
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfgNama">Nama Konveksi</label>
+                  <input type="text" id="cfgNama" required />
+                </div>
+                <div class="field">
+                  <label for="cfgKontak">Nomor Kontak / WA</label>
+                  <input type="text" id="cfgKontak" />
+                </div>
+              </div>
+              <div class="field">
+                <label for="cfgAlamat">Alamat Lengkap</label>
+                <input type="text" id="cfgAlamat" />
+              </div>
+              <div class="grid-2">
+                <div class="field">
+                  <label for="cfgStatus">Status Aplikasi</label>
+                  <select id="cfgStatus">
+                    <option value="aktif">Aktif (Normal)</option>
+                    <option value="ditangguhkan">Ditangguhkan (Suspend Mode - Penjahit diblokir)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="cfgPesanSuspend">Pesan saat Ditangguhkan</label>
+                  <input type="text" id="cfgPesanSuspend" />
+                </div>
+              </div>
+              <button type="submit" id="btnSaveConfig" class="btn">Simpan Pengaturan</button>
+            </form>
+          </div>
+        </details>
+
+        <!-- ACCORDION 4: DAFTAR AKUN PENGGUNA -->
+        <details class="acc-card" name="settings-acc">
+          <summary class="acc-head">
+            <div>
+              <span class="acc-title">Daftar Akun Pengguna</span>
+              <span id="accUserHint" class="acc-sub">Lihat &amp; aktif/nonaktifkan akun penjahit</span>
+            </div>
+            <span class="acc-arrow">&#9656;</span>
+          </summary>
+          <div class="acc-body">
+            <p class="card-sub">Nonaktifkan akun jika penjahit sudah berhenti bekerja agar tidak bisa login (histori gaji tetap tersimpan).</p>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama Lengkap</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th class="center">Peran</th>
+                    <th class="center">Status</th>
+                    <th class="center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr><td colspan="6" class="center" style="padding:20px; color:var(--muted);">Memuat daftar akun...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </details>
       </section>
     </main>
   </div>
@@ -1197,12 +1299,15 @@
       document.getElementById("adminEmailDisplay").textContent = email || "-";
       document.getElementById("adminUsernameDisplay").textContent = username || "-";
       const badge = document.getElementById("accountEmailBadge");
+      const hint = document.getElementById("accEmailHint");
       if (!email || email.endsWith(".local")) {
         badge.className = "badge badge-warn";
         badge.textContent = "Email Internal (.local) — Belum Tertaut Gmail";
+        hint.textContent = "Status: Belum tertaut Gmail asli";
       } else {
         badge.className = "badge badge-berjalan";
         badge.textContent = "Gmail Tertaut — Siap Reset Sandi";
+        hint.textContent = `Tertaut ke: ${email}`;
       }
     }
 
@@ -1702,6 +1807,10 @@
       allUsers.sort((a, b) => (a.namaLengkap || "").localeCompare(b.namaLengkap || ""));
 
       const workers = allUsers.filter((u) => u.peran === "karyawan");
+      const activeWorkers = workers.filter((u) => u.aktif === true).length;
+      document.getElementById("accUserHint").textContent =
+        `${allUsers.length} akun terdaftar (${activeWorkers}/${workers.length} penjahit aktif)`;
+
       const opts = workers.map((u) => `<option value="${u.id}">${esc(u.namaLengkap)}</option>`).join("");
       fUser.innerHTML = '<option value="all">Semua Penjahit</option>' + opts;
       document.getElementById("slipUserSelect").innerHTML =
