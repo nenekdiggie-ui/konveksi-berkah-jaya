@@ -7,40 +7,167 @@
   <title>Setoran Penjahit - Sistem Manajemen Konveksi</title>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f2f7f5;
       --card: #ffffff;
-      --primary: #0f766e;
-      --primary-hover: #0d5e58;
-      --primary-soft: #f0fdfa;
-      --primary-border: #99f6e4;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
-      --border-light: #e2e8f0;
-      --danger: #b91c1c;
+      --primary: #1ab66b;
+      --primary-hover: #149657;
+      --primary-soft: #eafaf2;
+      --primary-border: #b7f0d3;
+      --sky: #95d5df;
+      --meadow: #7bb02e;
+      --coral: #f97316;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --border-soft: #eef2f0;
+      --input-bg: #f8faf9;
+      --danger: #dc2626;
       --danger-bg: #fef2f2;
       --danger-border: #fecaca;
-      --warn: #92400e;
+      --warn: #b45309;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
-      --ok: #166534;
+      --ok: #15803d;
       --ok-bg: #f0fdf4;
       --ok-border: #bbf7d0;
     }
 
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
       margin: 0;
-      background: var(--bg);
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% 12%, rgba(149, 213, 223, 0.28), transparent 34%),
+        radial-gradient(circle at 92% 88%, rgba(26, 182, 107, 0.16), transparent 36%),
+        var(--bg);
       color: var(--text);
       padding-bottom: 36px;
     }
 
-    /* Loading screen */
+    /* ================= INTRO MOTION GRAPHIC ================= */
+    #introSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(155deg, #eafaf2 0%, #ffffff 48%, #e3f5f8 100%);
+      overflow: hidden;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    #introSplash.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(2px);
+      opacity: 0.45;
+      animation: floatBlob 4s ease-in-out infinite alternate;
+    }
+    .blob-1 { width: 220px; height: 220px; background: var(--sky); top: -60px; left: -60px; }
+    .blob-2 { width: 260px; height: 260px; background: #b7f0d3; bottom: -80px; right: -70px; animation-delay: 0.6s; }
+    .blob-3 { width: 88px; height: 88px; background: rgba(123, 176, 46, 0.35); top: 20%; right: 16%; animation-delay: 1s; }
+
+    @keyframes floatBlob {
+      from { transform: translateY(0) scale(1); }
+      to { transform: translateY(16px) scale(1.06); }
+    }
+
+    .intro-inner {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 340px;
+    }
+
+    .intro-logo {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 18px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--primary) 0%, #10b981 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 16px 32px rgba(26, 182, 107, 0.32);
+      animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.55) rotate(-8deg); }
+      70% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0); }
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      opacity: 0;
+      animation: slideUp 0.55s ease 0.22s forwards;
+    }
+
+    .intro-sub {
+      margin: 6px 0 22px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      opacity: 0;
+      animation: slideUp 0.55s ease 0.38s forwards;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .intro-bar {
+      width: 185px;
+      height: 6px;
+      margin: 0 auto;
+      background: #e2ede8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .intro-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--sky), var(--primary), var(--meadow));
+      animation: loadBar 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    }
+
+    @keyframes loadBar { to { width: 100%; } }
+
+    .intro-skip {
+      margin-top: 20px;
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+    .intro-skip:hover { background: rgba(0, 0, 0, 0.05); color: var(--text); }
+
+    /* ================= LOADING ================= */
     #loadingScreen {
       min-height: 100vh;
       display: flex;
@@ -54,34 +181,30 @@
     .spinner {
       width: 40px;
       height: 40px;
-      border: 4px solid var(--border-light);
+      border: 4px solid var(--primary-soft);
       border-top-color: var(--primary);
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
       margin-bottom: 12px;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-    #appContent {
-      display: none;
-    }
+    #appContent { display: none; }
 
-    /* Top Header */
+    /* ================= TOP HEADER ================= */
     .topbar {
-      background: var(--primary);
-      color: #ffffff;
-      padding: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 16px;
       position: sticky;
       top: 0;
-      z-index: 20;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+      z-index: 25;
     }
 
     .topbar-inner {
-      max-width: 680px;
+      max-width: 1060px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -89,96 +212,323 @@
       gap: 12px;
     }
 
-    .brand-small {
-      font-size: 0.78rem;
-      opacity: 0.9;
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-role {
+      font-size: 0.74rem;
+      color: var(--muted);
       margin: 0;
     }
 
-    .user-name {
-      font-size: 1.1rem;
-      font-weight: 700;
-      margin: 2px 0 0;
-    }
-
-    .today-label {
-      font-size: 0.78rem;
-      opacity: 0.88;
-      margin-top: 2px;
-    }
-
     .btn-logout {
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      color: #374151;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 13px;
+      font-size: 0.82rem;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.15s;
     }
 
     .btn-logout:hover {
-      background: rgba(255, 255, 255, 0.26);
+      border-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger);
     }
 
-    /* Main Container */
-    .container {
-      max-width: 680px;
-      margin: 16px auto 0;
+    /* ================= LAYOUT UTAMA (GAYA TRAVENLY) ================= */
+    .layout {
+      max-width: 1060px;
+      margin: 18px auto 0;
       padding: 0 14px;
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .main-col {
       display: flex;
       flex-direction: column;
       gap: 16px;
+      min-width: 0;
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border-light);
-      border-radius: 16px;
-      padding: 18px 16px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 76px;
     }
 
-    .card-title {
-      margin: 0 0 4px;
-      font-size: 1.05rem;
+    /* Panel Profil Kanan dengan ilustrasi-1.jpg */
+    .profile-art-card {
+      border-radius: 26px;
+      padding: 22px 18px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: 0 16px 36px rgba(17, 24, 39, 0.12);
+      background-color: var(--sky);
+      background-image:
+        linear-gradient(180deg, rgba(15, 45, 40, 0.24) 0%, rgba(15, 45, 40, 0.14) 48%, rgba(15, 45, 40, 0.45) 100%),
+        url("ilustrasi-1.jpg"),
+        linear-gradient(160deg, var(--sky) 0%, #9ee7c3 52%, var(--meadow) 100%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .profile-top-label {
+      font-size: 0.8rem;
       font-weight: 700;
-      color: var(--text);
+      letter-spacing: 0.02em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
     }
 
-    .card-sub {
-      margin: 0 0 16px;
-      font-size: 0.84rem;
+    .avatar-ring {
+      width: 74px;
+      height: 74px;
+      margin: 16px auto 10px;
+      border-radius: 50%;
+      padding: 4px;
+      border: 2px dashed rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-circle {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary) 0%, #10b981 100%);
+      color: #ffffff;
+      font-size: 1.55rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .profile-name {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    }
+
+    .profile-date {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      opacity: 0.95;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-mini-box {
+      margin-top: 18px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      color: var(--text);
+      border-radius: 18px;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: 0 10px 22px rgba(17, 24, 39, 0.14);
+    }
+
+    .profile-mini-box span {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
       color: var(--muted);
     }
 
+    .profile-mini-box strong {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .mini-dot-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Kartu Pengingat dengan ilustrasi-2.jpg */
+    .tip-art-card {
+      border-radius: 22px;
+      padding: 16px;
+      min-height: 148px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      position: relative;
+      overflow: hidden;
+      color: #ffffff;
+      box-shadow: 0 12px 26px rgba(17, 24, 39, 0.1);
+      background-color: var(--meadow);
+      background-image:
+        linear-gradient(180deg, rgba(17, 24, 39, 0.08) 0%, rgba(17, 24, 39, 0.68) 100%),
+        url("ilustrasi-2.jpg"),
+        linear-gradient(145deg, var(--sky) 0%, var(--meadow) 100%);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .tip-pill {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--coral);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .tip-art-card strong {
+      font-size: 0.94rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .tip-art-card p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      opacity: 0.94;
+    }
+
+    /* ================= CARDS & HEADINGS ================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 8px 26px rgba(17, 24, 39, 0.045);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      margin: 4px 0 0;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .icon-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Alerts */
     .alert {
       display: none;
-      padding: 11px 13px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      padding: 11px 14px;
+      border-radius: 14px;
+      font-size: 0.85rem;
       line-height: 1.45;
       margin-bottom: 14px;
       border: 1px solid transparent;
     }
-
     .alert.show { display: block; }
     .alert-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger-border); }
     .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-border); }
     .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-border); }
 
-    .field {
-      margin-bottom: 14px;
-    }
+    /* Form Controls */
+    .field { margin-bottom: 14px; }
 
     label {
       display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       margin-bottom: 6px;
-      color: #334155;
+      color: #374151;
     }
 
     input[type="text"],
@@ -188,25 +538,27 @@
     textarea {
       width: 100%;
       padding: 13px 14px;
-      font-size: 1rem;
+      font-size: 0.96rem;
       border: 1.5px solid var(--border);
-      border-radius: 11px;
-      background: #ffffff;
+      border-radius: 14px;
+      background: var(--input-bg);
       color: var(--text);
       outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
     }
 
     input[readonly] {
-      background: #f8fafc;
-      color: #475569;
+      background: #f1f5f3;
+      color: #4b5563;
+      cursor: not-allowed;
     }
 
     input:focus,
     select:focus,
     textarea:focus {
+      background: #ffffff;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+      box-shadow: 0 0 0 4px rgba(26, 182, 107, 0.14);
     }
 
     textarea {
@@ -215,7 +567,7 @@
     }
 
     .hint {
-      font-size: 0.77rem;
+      font-size: 0.75rem;
       color: var(--muted);
       margin-top: 4px;
     }
@@ -227,19 +579,17 @@
       gap: 10px;
     }
 
-    .stage-option input {
-      display: none;
-    }
+    .stage-option input { display: none; }
 
     .stage-btn {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 14px 10px;
+      padding: 15px 10px;
       border: 2px solid var(--border);
-      border-radius: 12px;
-      background: #ffffff;
+      border-radius: 16px;
+      background: var(--input-bg);
       cursor: pointer;
       transition: all 0.15s;
       text-align: center;
@@ -248,26 +598,32 @@
 
     .stage-btn strong {
       font-size: 1rem;
+      font-weight: 800;
       color: var(--text);
     }
 
     .stage-btn span {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--muted);
       margin-top: 2px;
+      font-weight: 600;
     }
 
     .stage-option input:checked + .stage-btn {
       border-color: var(--primary);
       background: var(--primary-soft);
-      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+      box-shadow: 0 6px 16px rgba(26, 182, 107, 0.14);
     }
 
     .stage-option input:checked + .stage-btn strong {
+      color: var(--primary-hover);
+    }
+
+    .stage-option input:checked + .stage-btn span {
       color: var(--primary);
     }
 
-    /* Grid Jumlah Bagus & Rijek */
+    /* Grid Jumlah */
     .qty-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -275,17 +631,17 @@
     }
 
     .qty-input {
-      font-size: 1.25rem !important;
-      font-weight: 700;
+      font-size: 1.3rem !important;
+      font-weight: 800;
       text-align: center;
     }
 
-    /* Box Estimasi Upah */
+    /* Estimasi Upah */
     .estimate-box {
-      background: var(--primary-soft);
+      background: linear-gradient(135deg, var(--primary-soft) 0%, #e7f7fa 100%);
       border: 1.5px solid var(--primary-border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 18px;
+      padding: 15px 16px;
       margin: 16px 0;
       display: flex;
       align-items: center;
@@ -295,34 +651,36 @@
     }
 
     .estimate-label {
-      font-size: 0.84rem;
-      color: #115e59;
-      font-weight: 600;
+      font-size: 0.82rem;
+      color: #0f5132;
+      font-weight: 700;
     }
 
     .estimate-detail {
-      font-size: 0.78rem;
-      color: #0f766e;
+      font-size: 0.77rem;
+      color: var(--primary-hover);
       margin-top: 2px;
     }
 
     .estimate-value {
-      font-size: 1.35rem;
+      font-size: 1.4rem;
       font-weight: 800;
       color: var(--primary);
+      letter-spacing: -0.02em;
     }
 
     .btn-primary {
       width: 100%;
       padding: 15px 16px;
       border: none;
-      border-radius: 12px;
-      font-size: 1.02rem;
-      font-weight: 700;
+      border-radius: 16px;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
       color: #ffffff;
       background: var(--primary);
-      transition: background 0.15s, transform 0.05s;
+      box-shadow: 0 10px 22px rgba(26, 182, 107, 0.28);
+      transition: background 0.15s, transform 0.06s;
     }
 
     .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
@@ -338,62 +696,63 @@
     }
 
     .chip-btn {
-      padding: 7px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: #ffffff;
-      color: #334155;
-      font-size: 0.82rem;
-      font-weight: 600;
+      color: #374151;
+      font-size: 0.8rem;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
     .chip-btn.active {
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+      box-shadow: 0 6px 14px rgba(26, 182, 107, 0.24);
     }
 
     .date-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .date-row input[type="date"] {
-      padding: 10px 10px;
-      font-size: 0.88rem;
+      padding: 10px 11px;
+      font-size: 0.86rem;
     }
 
     .btn-secondary {
       width: 100%;
       padding: 11px 14px;
-      border-radius: 10px;
+      border-radius: 14px;
       border: 1.5px solid var(--border);
-      background: #f8fafc;
+      background: var(--input-bg);
       color: var(--text);
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
       margin-bottom: 14px;
     }
-
-    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-secondary:hover { background: #eaf0ed; }
 
     /* Ringkasan Metrik */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
+      gap: 10px;
+      margin-bottom: 10px;
     }
 
     .stat-box {
-      background: #f8fafc;
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 10px 8px;
+      background: var(--input-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 10px;
       text-align: center;
     }
 
@@ -406,22 +765,21 @@
       display: block;
       font-size: 0.72rem;
       color: var(--muted);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .stat-box strong {
       display: block;
-      font-size: 0.98rem;
+      font-size: 1rem;
+      font-weight: 800;
       color: var(--text);
       margin-top: 3px;
       word-break: break-word;
     }
 
-    .stat-box.highlight strong {
-      color: var(--primary);
-    }
+    .stat-box.highlight strong { color: var(--primary); }
 
-    /* Daftar Kartu Riwayat */
+    /* Kartu Riwayat */
     .history-list {
       display: flex;
       flex-direction: column;
@@ -429,10 +787,11 @@
     }
 
     .entry-item {
-      border: 1px solid var(--border-light);
-      border-radius: 12px;
-      padding: 13px;
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 14px;
       background: #ffffff;
+      box-shadow: 0 3px 12px rgba(17, 24, 39, 0.03);
     }
 
     .entry-top {
@@ -443,46 +802,39 @@
     }
 
     .entry-model {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.95rem;
       color: var(--text);
       margin: 0;
     }
 
     .entry-date {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--muted);
       margin-top: 2px;
     }
 
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.71rem;
+      font-weight: 800;
       text-transform: uppercase;
       white-space: nowrap;
     }
 
-    .badge-potong {
-      background: #e0f2fe;
-      color: #0369a1;
-    }
-
-    .badge-jahit {
-      background: #ccfbf1;
-      color: #0f766e;
-    }
+    .badge-potong { background: #e3f5f8; color: #0e7490; }
+    .badge-jahit { background: var(--primary-soft); color: var(--primary-hover); }
 
     .entry-mid {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--border-light);
-      font-size: 0.85rem;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
       gap: 8px;
       flex-wrap: wrap;
     }
@@ -490,40 +842,81 @@
     .entry-nominal {
       font-weight: 800;
       color: var(--primary);
-      font-size: 0.96rem;
+      font-size: 0.98rem;
     }
 
     .rijek-tag {
       color: var(--danger);
-      font-weight: 600;
-      font-size: 0.8rem;
+      font-weight: 700;
+      font-size: 0.79rem;
     }
 
     .entry-note {
-      margin-top: 6px;
-      font-size: 0.8rem;
-      color: #475569;
-      background: #f8fafc;
-      padding: 6px 9px;
-      border-radius: 8px;
+      margin-top: 8px;
+      font-size: 0.79rem;
+      color: #4b5563;
+      background: var(--input-bg);
+      padding: 7px 10px;
+      border-radius: 10px;
     }
 
     .empty-state {
       text-align: center;
-      padding: 26px 12px;
+      padding: 28px 14px;
       color: var(--muted);
-      font-size: 0.9rem;
-      border: 1px dashed var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
+      font-size: 0.88rem;
+      border: 1.5px dashed var(--border);
+      border-radius: 16px;
+      background: var(--input-bg);
     }
+
+    /* ================= RESPONSIF HP ================= */
+    @media (max-width: 860px) {
+      .layout {
+        grid-template-columns: 1fr;
+        margin-top: 12px;
+        gap: 14px;
+      }
+      .side-col {
+        position: static;
+        order: -1;
+      }
+      .profile-art-card {
+        min-height: 215px;
+        padding: 18px 16px;
+      }
+      .avatar-ring { width: 58px; height: 58px; margin: 10px auto 8px; }
+      .avatar-circle { font-size: 1.25rem; }
+      .tip-art-card { display: none; }
+      .mobile-tip-wrap { display: block !important; }
+    }
+
+    .mobile-tip-wrap { display: none; }
   </style>
 </head>
 <body>
+  <!-- INTRO MOTION GRAPHIC -->
+  <div id="introSplash" aria-label="Layar selamat datang">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+    <div class="intro-inner">
+      <div class="intro-logo">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+        </svg>
+      </div>
+      <h2 id="introGreeting" class="intro-title">Selamat Datang!</h2>
+      <p class="intro-sub">Semangat berkarya hari ini. Menyiapkan form setoran...</p>
+      <div class="intro-bar"><div class="intro-bar-fill"></div></div>
+      <button type="button" id="btnSkipIntro" class="intro-skip">Lewati →</button>
+    </div>
+  </div>
+
   <!-- LOADING AWAL -->
   <div id="loadingScreen">
     <div class="spinner" aria-hidden="true"></div>
-    <strong style="color:#334155;">Memuat halaman penjahit...</strong>
+    <strong style="color:#374151;">Memuat halaman penjahit...</strong>
     <span style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Memeriksa akun &amp; daftar model</span>
   </div>
 
@@ -531,151 +924,215 @@
   <div id="appContent">
     <header class="topbar">
       <div class="topbar-inner">
-        <div>
-          <p id="konveksiName" class="brand-small">Sistem Konveksi</p>
-          <h1 id="userName" class="user-name">Penjahit</h1>
-          <div id="todayText" class="today-label">-</div>
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2.2"/><circle cx="6.5" cy="8.5" r="1.5"/><circle cx="17.5" cy="8.5" r="1.5"/><circle cx="6.5" cy="15.5" r="1.5"/><circle cx="17.5" cy="15.5" r="1.5"/>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <p id="konveksiName" class="brand-name">KonveksiKu</p>
+            <p class="brand-role">Portal Setoran Penjahit</p>
+          </div>
         </div>
-        <button type="button" id="btnLogout" class="btn-logout">Keluar</button>
+        <button type="button" id="btnLogout" class="btn-logout">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Keluar
+        </button>
       </div>
     </header>
 
-    <main class="container">
-      <!-- FORM SETORAN CEPAT -->
-      <section class="card">
-        <h2 class="card-title">Input Setoran Baru</h2>
-        <p class="card-sub">Pastikan jumlah sesuai barang yang diserahkan. Data yang sudah dikirim tidak bisa diubah sendiri.</p>
-
-        <div id="formAlert" class="alert" role="alert"></div>
-
-        <form id="entryForm" novalidate>
-          <div class="field">
-            <label for="tanggal">Tanggal Kerja</label>
-            <input type="date" id="tanggal" readonly />
-            <div class="hint">Tanggal otomatis terkunci ke hari ini.</div>
-          </div>
-
-          <div class="field">
-            <label for="productSelect">Pilih Model Pakaian</label>
-            <select id="productSelect" required>
-              <option value="">-- Memuat daftar model... --</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label>Tahap Kerja</label>
-            <div class="stage-grid">
-              <label class="stage-option" style="margin:0;">
-                <input type="radio" name="tahap" value="potong" />
-                <span class="stage-btn">
-                  <strong>Potong</strong>
-                  <span id="ratePotongLabel">Rp 0 / pcs</span>
-                </span>
-              </label>
-              <label class="stage-option" style="margin:0;">
-                <input type="radio" name="tahap" value="jahit" checked />
-                <span class="stage-btn">
-                  <strong>Jahit</strong>
-                  <span id="rateJahitLabel">Rp 0 / pcs</span>
-                </span>
-              </label>
-            </div>
-          </div>
-
-          <div class="qty-grid">
-            <div class="field" style="margin-bottom:0;">
-              <label for="jumlahBagus">Jumlah Bagus (pcs)</label>
-              <input
-                type="number"
-                id="jumlahBagus"
-                class="qty-input"
-                inputmode="numeric"
-                min="0"
-                step="1"
-                placeholder="0"
-                required
-              />
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="jumlahRijek">Jumlah Rijek (pcs)</label>
-              <input
-                type="number"
-                id="jumlahRijek"
-                class="qty-input"
-                inputmode="numeric"
-                min="0"
-                step="1"
-                value="0"
-              />
-            </div>
-          </div>
-
-          <div class="estimate-box">
+    <div class="layout">
+      <!-- KOLOM UTAMA -->
+      <main class="main-col">
+        <!-- FORM SETORAN CEPAT -->
+        <section class="card">
+          <div class="card-head">
             <div>
-              <div class="estimate-label">Estimasi Upah Setoran Ini</div>
-              <div id="estimateDetail" class="estimate-detail">0 pcs × Rp 0</div>
+              <h1 class="card-title">Input Setoran Baru</h1>
+              <p class="card-sub">Isi sesuai jumlah fisik yang diserahkan. Data terkirim tidak dapat diubah sendiri.</p>
             </div>
-            <div id="estimateValue" class="estimate-value">Rp 0</div>
+            <div class="icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </div>
           </div>
 
-          <div class="field">
-            <label for="catatan">Catatan (Opsional)</label>
-            <textarea id="catatan" placeholder="Contoh: Rijek 1 di lengan, atau keterangan warna/ukuran..."></textarea>
+          <div id="formAlert" class="alert" role="alert"></div>
+
+          <form id="entryForm" novalidate>
+            <div class="field">
+              <label for="tanggal">Tanggal Kerja</label>
+              <input type="date" id="tanggal" readonly />
+              <div class="hint">Tanggal otomatis terkunci ke hari ini.</div>
+            </div>
+
+            <div class="field">
+              <label for="productSelect">Pilih Model Pakaian</label>
+              <select id="productSelect" required>
+                <option value="">-- Memuat daftar model... --</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Tahap Kerja</label>
+              <div class="stage-grid">
+                <label class="stage-option" style="margin:0;">
+                  <input type="radio" name="tahap" value="potong" />
+                  <span class="stage-btn">
+                    <strong>Potong</strong>
+                    <span id="ratePotongLabel">Rp 0 / pcs</span>
+                  </span>
+                </label>
+                <label class="stage-option" style="margin:0;">
+                  <input type="radio" name="tahap" value="jahit" checked />
+                  <span class="stage-btn">
+                    <strong>Jahit</strong>
+                    <span id="rateJahitLabel">Rp 0 / pcs</span>
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div class="qty-grid">
+              <div class="field" style="margin-bottom:0;">
+                <label for="jumlahBagus">Jumlah Bagus (pcs)</label>
+                <input
+                  type="number"
+                  id="jumlahBagus"
+                  class="qty-input"
+                  inputmode="numeric"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  required
+                />
+              </div>
+              <div class="field" style="margin-bottom:0;">
+                <label for="jumlahRijek">Jumlah Rijek (pcs)</label>
+                <input
+                  type="number"
+                  id="jumlahRijek"
+                  class="qty-input"
+                  inputmode="numeric"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+              </div>
+            </div>
+
+            <div class="estimate-box">
+              <div>
+                <div class="estimate-label">Estimasi Upah Setoran Ini</div>
+                <div id="estimateDetail" class="estimate-detail">0 pcs × Rp 0</div>
+              </div>
+              <div id="estimateValue" class="estimate-value">Rp 0</div>
+            </div>
+
+            <div class="field">
+              <label for="catatan">Catatan (Opsional)</label>
+              <textarea id="catatan" placeholder="Contoh: Rijek 1 di lengan, atau keterangan warna/ukuran..."></textarea>
+            </div>
+
+            <button type="submit" id="btnSubmit" class="btn-primary">Kirim Setoran</button>
+          </form>
+        </section>
+
+        <!-- RIWAYAT SETORAN PRIBADI -->
+        <section class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">Riwayat Setoran Saya</h2>
+              <p class="card-sub">Hanya menampilkan data milik Anda. Jika ada salah ketik, segera lapor ke Bos / Admin.</p>
+            </div>
+            <div class="icon-circle" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </div>
           </div>
 
-          <button type="submit" id="btnSubmit" class="btn-primary">Kirim Setoran</button>
-        </form>
-      </section>
+          <div class="quick-filters">
+            <button type="button" class="chip-btn" data-range="today">Hari Ini</button>
+            <button type="button" class="chip-btn" data-range="week">7 Hari</button>
+            <button type="button" class="chip-btn active" data-range="month">Bulan Ini</button>
+          </div>
 
-      <!-- RIWAYAT SETORAN PRIBADI -->
-      <section class="card">
-        <h2 class="card-title">Riwayat Setoran Saya</h2>
-        <p class="card-sub">Hanya menampilkan data milik Anda. Jika ada salah ketik, segera lapor ke Bos / Admin.</p>
+          <div class="date-row">
+            <div>
+              <label for="filterStart" style="font-size:0.76rem;">Dari Tanggal</label>
+              <input type="date" id="filterStart" />
+            </div>
+            <div>
+              <label for="filterEnd" style="font-size:0.76rem;">Sampai Tanggal</label>
+              <input type="date" id="filterEnd" />
+            </div>
+          </div>
 
-        <div class="quick-filters">
-          <button type="button" class="chip-btn" data-range="today">Hari Ini</button>
-          <button type="button" class="chip-btn" data-range="week">7 Hari</button>
-          <button type="button" class="chip-btn active" data-range="month">Bulan Ini</button>
+          <button type="button" id="btnRefresh" class="btn-secondary">Terapkan Filter / Muat Ulang</button>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <span>Total Potong</span>
+              <strong id="statPotong">0 pcs</strong>
+            </div>
+            <div class="stat-box">
+              <span>Total Jahit</span>
+              <strong id="statJahit">0 pcs</strong>
+            </div>
+            <div class="stat-box highlight">
+              <span>Total Upah</span>
+              <strong id="statUpah">Rp 0</strong>
+            </div>
+          </div>
+
+          <div id="statRijekInfo" style="font-size:0.78rem; color:var(--muted); margin-bottom:12px; text-align:right;">
+            Total rijek pada periode ini: 0 pcs
+          </div>
+
+          <div id="historyAlert" class="alert" role="alert"></div>
+          <div id="historyList" class="history-list">
+            <div class="empty-state">Memuat riwayat setoran...</div>
+          </div>
+        </section>
+
+        <!-- KARTU PENGINGAT KHUSUS HP (ilustrasi-2.jpg) -->
+        <div class="mobile-tip-wrap">
+          <div class="tip-art-card" style="display:flex;">
+            <span class="tip-pill">Info Penting</span>
+            <strong>Cek Ulang Sebelum Kirim</strong>
+            <p>Pastikan hitungan pcs bagus &amp; rijek cocok dengan tumpukan barang yang disetor.</p>
+          </div>
         </div>
+      </main>
 
-        <div class="date-row">
+      <!-- PANEL PROFIL KANAN (ilustrasi-1.jpg & ilustrasi-2.jpg) -->
+      <aside class="side-col">
+        <div class="profile-art-card">
           <div>
-            <label for="filterStart" style="font-size:0.78rem;">Dari Tanggal</label>
-            <input type="date" id="filterStart" />
+            <span class="profile-top-label">Profil Saya</span>
+            <div class="avatar-ring">
+              <div id="avatarInitial" class="avatar-circle">P</div>
+            </div>
+            <h2 id="userName" class="profile-name">Penjahit</h2>
+            <p id="todayText" class="profile-date">-</p>
           </div>
-          <div>
-            <label for="filterEnd" style="font-size:0.78rem;">Sampai Tanggal</label>
-            <input type="date" id="filterEnd" />
-          </div>
-        </div>
-
-        <button type="button" id="btnRefresh" class="btn-secondary">Terapkan Filter / Muat Ulang</button>
-
-        <div class="stats-grid">
-          <div class="stat-box">
-            <span>Total Potong</span>
-            <strong id="statPotong">0 pcs</strong>
-          </div>
-          <div class="stat-box">
-            <span>Total Jahit</span>
-            <strong id="statJahit">0 pcs</strong>
-          </div>
-          <div class="stat-box highlight">
-            <span>Total Upah</span>
-            <strong id="statUpah">Rp 0</strong>
+          <div class="profile-mini-box">
+            <div>
+              <span>Upah Periode Aktif</span>
+              <strong id="sideTotalUpah">Rp 0</strong>
+            </div>
+            <div class="mini-dot-badge" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
           </div>
         </div>
 
-        <div id="statRijekInfo" style="font-size:0.8rem; color:var(--muted); margin-bottom:12px; text-align:right;">
-          Total rijek pada periode ini: 0 pcs
+        <div class="tip-art-card">
+          <span class="tip-pill">Info Penting</span>
+          <strong>Cek Ulang Sebelum Kirim</strong>
+          <p>Pastikan hitungan pcs bagus &amp; rijek cocok dengan tumpukan barang yang disetor ke Bos.</p>
         </div>
-
-        <div id="historyAlert" class="alert" role="alert"></div>
-        <div id="historyList" class="history-list">
-          <div class="empty-state">Memuat riwayat setoran...</div>
-        </div>
-      </section>
-    </main>
+      </aside>
+    </div>
   </div>
 
   <script type="module">
@@ -697,6 +1154,15 @@
       serverTimestamp
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+    // Intro Splash Logic
+    const introEl = document.getElementById("introSplash");
+    const hideIntro = () => introEl.classList.add("hide");
+    const introTimer = setTimeout(hideIntro, 1750);
+    document.getElementById("btnSkipIntro").addEventListener("click", () => {
+      clearTimeout(introTimer);
+      hideIntro();
+    });
+
     // Konfigurasi Firebase proyek konveksi-berkah-jaya
     const firebaseConfig = {
       apiKey: "AIzaSyBaxx7Gw8EsofawYHqIOadcLxuX0wKElPQ",
@@ -711,16 +1177,16 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    // State
     let currentUser = null;
     let currentProfile = null;
     let productsMap = {};
 
-    // Elemen DOM
     const loadingScreen = document.getElementById("loadingScreen");
     const appContent = document.getElementById("appContent");
     const konveksiNameEl = document.getElementById("konveksiName");
     const userNameEl = document.getElementById("userName");
+    const avatarInitialEl = document.getElementById("avatarInitial");
+    const sideTotalUpahEl = document.getElementById("sideTotalUpah");
     const todayTextEl = document.getElementById("todayText");
     const btnLogout = document.getElementById("btnLogout");
 
@@ -749,7 +1215,6 @@
     const historyAlert = document.getElementById("historyAlert");
     const historyList = document.getElementById("historyList");
 
-    // Utilitas format
     function formatRupiah(num) {
       return "Rp " + (Number(num) || 0).toLocaleString("id-ID");
     }
@@ -770,6 +1235,11 @@
         month: "short",
         year: "numeric"
       });
+    }
+
+    function getInitials(name) {
+      const words = String(name || "P").trim().split(/\s+/);
+      return (words[0][0] + (words[1] ? words[1][0] : "")).toUpperCase();
     }
 
     function escapeHtml(str) {
@@ -796,25 +1266,18 @@
       return checked ? checked.value : "jahit";
     }
 
-    // Set rentang filter tanggal
     function setQuickRange(range) {
       const now = new Date();
       const endISO = toISODate(now);
       let startDate = new Date(now);
-
-      if (range === "week") {
-        startDate.setDate(now.getDate() - 6);
-      } else if (range === "month") {
-        startDate = new Date(now.getFullYear(), now.getMonth(), 1);
-      }
+      if (range === "week") startDate.setDate(now.getDate() - 6);
+      else if (range === "month") startDate = new Date(now.getFullYear(), now.getMonth(), 1);
 
       filterStart.value = toISODate(startDate);
       filterEnd.value = endISO;
-
       chipBtns.forEach((b) => b.classList.toggle("active", b.dataset.range === range));
     }
 
-    // Perbarui label tarif & estimasi upah
     function updateEstimate() {
       const product = productsMap[productSelect.value];
       if (!product) {
@@ -839,7 +1302,6 @@
       estimateValue.textContent = formatRupiah(total);
     }
 
-    // Muat daftar model berstatus berjalan
     async function loadProducts() {
       productSelect.innerHTML = '<option value="">-- Memuat daftar model... --</option>';
       productsMap = {};
@@ -849,8 +1311,7 @@
 
       const list = [];
       snap.forEach((docSnap) => {
-        const data = docSnap.data();
-        const item = { id: docSnap.id, ...data };
+        const item = { id: docSnap.id, ...docSnap.data() };
         productsMap[docSnap.id] = item;
         list.push(item);
       });
@@ -874,7 +1335,6 @@
       updateEstimate();
     }
 
-    // Muat riwayat pribadi (pakai filter periode agar hemat kuota, fallback otomatis jika index komposit belum ada)
     async function loadHistory() {
       hideAlert(historyAlert);
       const start = filterStart.value;
@@ -899,7 +1359,6 @@
           const snap = await getDocs(qIndexed);
           snap.forEach((d) => rows.push({ id: d.id, ...d.data() }));
         } catch (indexErr) {
-          // Fallback aman jika composite index (uid + tanggal) belum dibuat di Firestore
           const qSimple = query(
             collection(db, "entries"),
             where("uid", "==", currentUser.uid)
@@ -913,7 +1372,6 @@
           });
         }
 
-        // Urutkan terbaru di atas
         rows.sort((a, b) => {
           const dateCmp = (b.tanggal || "").localeCompare(a.tanggal || "");
           if (dateCmp !== 0) return dateCmp;
@@ -940,6 +1398,7 @@
         statPotong.textContent = `${totalPotong.toLocaleString("id-ID")} pcs`;
         statJahit.textContent = `${totalJahit.toLocaleString("id-ID")} pcs`;
         statUpah.textContent = formatRupiah(totalUpah);
+        sideTotalUpahEl.textContent = formatRupiah(totalUpah);
         statRijekInfo.textContent = `Total rijek pada periode ini: ${totalRijek.toLocaleString("id-ID")} pcs (${rows.length} setoran)`;
 
         if (rows.length === 0) {
@@ -985,7 +1444,6 @@
       }
     }
 
-    // Event Listeners Form
     productSelect.addEventListener("change", updateEstimate);
     stageRadios.forEach((r) => r.addEventListener("change", updateEstimate));
     jumlahBagusInput.addEventListener("input", updateEstimate);
@@ -1077,7 +1535,6 @@
       }
     });
 
-    // Event Listeners Filter
     chipBtns.forEach((btn) => {
       btn.addEventListener("click", () => {
         setQuickRange(btn.dataset.range);
@@ -1085,22 +1542,16 @@
       });
     });
 
-    filterStart.addEventListener("change", () => {
-      chipBtns.forEach((b) => b.classList.remove("active"));
-    });
-    filterEnd.addEventListener("change", () => {
-      chipBtns.forEach((b) => b.classList.remove("active"));
-    });
+    filterStart.addEventListener("change", () => chipBtns.forEach((b) => b.classList.remove("active")));
+    filterEnd.addEventListener("change", () => chipBtns.forEach((b) => b.classList.remove("active")));
     btnRefresh.addEventListener("click", loadHistory);
 
-    // Keluar
     btnLogout.addEventListener("click", async () => {
       if (!confirm("Keluar dari akun sekarang?")) return;
       await signOut(auth);
       window.location.replace("index.html");
     });
 
-    // Inisialisasi Auth Guard
     onAuthStateChanged(auth, async (user) => {
       if (!user) {
         window.location.replace("index.html");
@@ -1141,9 +1592,14 @@
         currentUser = user;
         currentProfile = profile;
 
+        const displayName = profile.namaLengkap || profile.username || "Penjahit";
+        const firstName = displayName.split(/\s+/)[0];
         const todayISO = toISODate(new Date());
-        konveksiNameEl.textContent = config.namaKonveksi || "Sistem Konveksi";
-        userNameEl.textContent = profile.namaLengkap || profile.username || "Penjahit";
+
+        document.getElementById("introGreeting").textContent = `Halo, ${firstName}!`;
+        konveksiNameEl.textContent = config.namaKonveksi || "KonveksiKu";
+        userNameEl.textContent = displayName;
+        avatarInitialEl.textContent = getInitials(displayName);
         todayTextEl.textContent = formatDateID(todayISO);
         tanggalInput.value = todayISO;
 
@@ -1155,9 +1611,9 @@
       } catch (err) {
         console.error("Init error:", err);
         loadingScreen.innerHTML = `
-          <strong style="color:#b91c1c;">Gagal memuat halaman</strong>
-          <p style="font-size:0.86rem; color:#64748b; max-width:320px;">Periksa koneksi internet lalu muat ulang browser.</p>
-          <button onclick="location.reload()" style="padding:10px 18px; border:none; border-radius:10px; background:#0f766e; color:#fff; font-weight:600;">Muat Ulang</button>
+          <strong style="color:#dc2626;">Gagal memuat halaman</strong>
+          <p style="font-size:0.86rem; color:#6b7280; max-width:320px;">Periksa koneksi internet lalu muat ulang browser.</p>
+          <button onclick="location.reload()" style="padding:10px 18px; border:none; border-radius:12px; background:#1ab66b; color:#fff; font-weight:700; cursor:pointer;">Muat Ulang</button>
         `;
       }
     });
