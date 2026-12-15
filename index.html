@@ -716,7 +716,7 @@
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    // Intro Splash Logic
+// Intro Splash Logic
     const introEl = document.getElementById("introSplash");
     const hideIntro = () => introEl.classList.add("hide");
     const introTimer = setTimeout(hideIntro, 3900);
@@ -724,6 +724,16 @@
       clearTimeout(introTimer);
       hideIntro();
     });
+
+    // Paksa putar video background
+    const bgVid = document.querySelector(".bg-video");
+    if (bgVid) {
+      bgVid.muted = true;
+      const tryPlay = () => bgVid.play().catch(() => {});
+      tryPlay();
+      document.addEventListener("touchstart", tryPlay, { once: true });
+      document.addEventListener("click", tryPlay, { once: true });
+    }
 
     const firebaseConfig = {
       apiKey: "AIzaSyBaxx7Gw8EsofawYHqIOadcLxuX0wKElPQ",
