@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #f2f7f5;
-      --card: rgba(255, 255, 255, 0.93);
+      --card: rgba(255, 255, 255, 0.9);
       --primary: #1ab66b;
       --primary-hover: #149657;
       --primary-soft: #eafaf2;
@@ -46,27 +46,50 @@
       overflow-x: hidden;
     }
 
-    /* Full-screen latar ilustrasi transparan */
-    body::before {
-      content: "";
+    /* ================= BACKGROUND VIDEO GAYA B (ZERO-ZOOM DI HP, HD TANPA BLUR) ================= */
+    .bg-video-wrap {
       position: fixed;
       inset: 0;
       z-index: -2;
-      background-image:
-        linear-gradient(155deg, rgba(242, 247, 245, 0.8) 0%, rgba(234, 250, 242, 0.7) 50%, rgba(227, 245, 248, 0.8) 100%),
-        url("ilustrasi-1.jpg");
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
+      overflow: hidden;
+      background: linear-gradient(180deg, #d7eff5 0%, #eafaf2 48%, #d2e9c4 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
     }
 
-    body::after {
-      content: "";
+    .bg-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    .bg-video-tint {
       position: fixed;
       inset: 0;
       z-index: -1;
-      backdrop-filter: blur(2px);
+      background: linear-gradient(
+        160deg,
+        rgba(242, 247, 245, 0.56) 0%,
+        rgba(234, 250, 242, 0.46) 50%,
+        rgba(227, 245, 248, 0.56) 100%
+      );
       pointer-events: none;
+    }
+
+    @media (max-width: 820px) {
+      .bg-video-wrap {
+        align-items: flex-end;
+      }
+      .bg-video {
+        width: 100%;
+        height: auto;
+        max-height: 100%;
+        object-fit: contain;
+      }
     }
 
     /* ================= INTRO MOTION GRAPHIC ================= */
@@ -238,7 +261,6 @@
       transform: translateY(8px);
       animation: tagReveal 0.55s ease 2.68s forwards;
     }
-
     @keyframes tagReveal { to { opacity: 0.96; transform: translateY(0); } }
 
     .intro-bottom-note {
@@ -300,7 +322,7 @@
     .mobile-topbar {
       display: none;
       background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border-soft);
       padding: 10px 14px;
       position: sticky;
@@ -330,7 +352,7 @@
     /* SIDEBAR KIRI */
     .sidebar {
       background: var(--card);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.9);
       border-radius: 26px;
       padding: 20px 14px;
@@ -340,7 +362,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.07);
     }
 
     .brand-row {
@@ -492,7 +514,7 @@
     }
 
     .greet-row h1 { margin: 0; font-size: 1.48rem; font-weight: 800; letter-spacing: -0.02em; }
-    .greet-sub { margin: 3px 0 0; font-size: 0.86rem; color: #4b5563; }
+    .greet-sub { margin: 3px 0 0; font-size: 0.86rem; color: #374151; font-weight: 600; }
 
     .mobile-tabs {
       display: none;
@@ -644,12 +666,12 @@
     .card {
       position: relative;
       background: var(--card);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(255, 255, 255, 0.92);
       border-radius: 24px;
       padding: 20px 18px;
       margin-bottom: 16px;
-      box-shadow: 0 8px 26px rgba(17, 24, 39, 0.055);
+      box-shadow: 0 8px 26px rgba(17, 24, 39, 0.06);
       overflow: hidden;
     }
 
@@ -694,7 +716,7 @@
     .home-hero h2 { margin: 0 0 6px; font-size: 1.38rem; font-weight: 800; }
     .home-hero p { margin: 0 0 18px; font-size: 0.88rem; opacity: 0.94; max-width: 480px; line-height: 1.5; }
 
-    /* Kartu Aksi Cepat Beranda dengan aksen ilustrasi transparan */
+    /* Kartu Aksi Cepat Beranda */
     .action-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -709,10 +731,10 @@
       border-radius: 22px;
       padding: 18px;
       background: var(--card);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       text-align: left;
       cursor: pointer;
-      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.05);
+      box-shadow: 0 8px 22px rgba(17, 24, 39, 0.055);
       transition: transform 0.15s, box-shadow 0.15s;
     }
 
@@ -768,7 +790,7 @@
       border-radius: 18px;
       padding: 13px 12px;
       text-align: center;
-      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.035);
+      box-shadow: 0 4px 14px rgba(17, 24, 39, 0.04);
     }
 
     .stat-box.highlight {
@@ -1033,6 +1055,14 @@
   </style>
 </head>
 <body>
+  <!-- BACKGROUND VIDEO ANIMASI (GAYA B) -->
+  <div class="bg-video-wrap" aria-hidden="true">
+    <video class="bg-video" autoplay muted loop playsinline poster="ilustrasi-1.jpg">
+      <source src="bg-animasi.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-video-tint" aria-hidden="true"></div>
+
   <!-- INTRO MOTION GRAPHIC -->
   <div id="introSplash" aria-label="Intro myKonveksi">
     <button type="button" id="btnSkipIntro" class="intro-skip">Lewati →</button>
@@ -1358,8 +1388,8 @@
               <div style="flex:1; min-width:180px;">
                 <strong style="display:block; font-size:0.95rem; margin-bottom:6px;">Foto Profil</strong>
                 <input type="file" id="photoFileInput" accept="image/*" style="position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; z-index:-1;" />
-<div class="btn-row">
-  <label for="photoFileInput" class="btn btn-outline" style="padding:8px 13px; font-size:0.82rem; margin:0; cursor:pointer;">Pilih Foto</label>
+                <div class="btn-row">
+                  <label for="photoFileInput" class="btn btn-outline" style="padding:8px 13px; font-size:0.82rem; margin:0; cursor:pointer;">Pilih Foto</label>
                   <button type="button" id="btnRemovePhoto" class="btn btn-danger-soft" style="padding:8px 13px; font-size:0.82rem; display:none;">Hapus Foto</button>
                 </div>
                 <div class="hint">Format JPG/PNG. Otomatis diubah ke ukuran persegi ringan.</div>
@@ -1571,7 +1601,6 @@
     }
 
     const photoFileInput = document.getElementById("photoFileInput");
-    
 
     photoFileInput.addEventListener("change", async (ev) => {
       const file = ev.target.files[0];
