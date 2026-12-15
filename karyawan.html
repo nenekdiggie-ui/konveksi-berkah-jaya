@@ -1467,6 +1467,16 @@
       hideIntro();
     });
 
+    // Paksa putar video background
+    const bgVid = document.querySelector(".bg-video");
+    if (bgVid) {
+      bgVid.muted = true;
+      const tryPlay = () => bgVid.play().catch(() => {});
+      tryPlay();
+      document.addEventListener("touchstart", tryPlay, { once: true });
+      document.addEventListener("click", tryPlay, { once: true });
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyBaxx7Gw8EsofawYHqIOadcLxuX0wKElPQ",
       authDomain: "konveksi-berkah-jaya.firebaseapp.com",
