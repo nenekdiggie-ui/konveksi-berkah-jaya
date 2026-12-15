@@ -8,7 +8,7 @@
   <style>
     :root {
       --bg: #f2f7f5;
-      --card: rgba(255, 255, 255, 0.9);
+      --card: rgba(255, 255, 255, 0.92);
       --primary: #1ab66b;
       --primary-hover: #149657;
       --primary-soft: #eafaf2;
@@ -19,7 +19,7 @@
       --text: #111827;
       --muted: #6b7280;
       --border: #e5e7eb;
-      --input-bg: rgba(248, 250, 249, 0.94);
+      --input-bg: rgba(248, 250, 249, 0.95);
       --danger: #dc2626;
       --danger-bg: #fef2f2;
       --danger-border: #fecaca;
@@ -70,7 +70,6 @@
       display: block;
     }
 
-    /* Lapisan transparansi tipis agar tulisan tetap tajam tanpa membuat video buram */
     .bg-video-tint {
       position: fixed;
       inset: 0;
@@ -84,7 +83,6 @@
       pointer-events: none;
     }
 
-    /* Mode HP (Portrait): video tampil utuh 100% tanpa zoom & tanpa terpotong */
     @media (max-width: 760px) {
       .bg-video-wrap {
         align-items: flex-end;
@@ -305,7 +303,6 @@
       width: 100%;
       max-width: 890px;
       background: var(--card);
-      backdrop-filter: blur(8px);
       border-radius: 28px;
       box-shadow: 0 24px 60px rgba(17, 24, 39, 0.14);
       display: grid;
@@ -389,8 +386,7 @@
 
     .art-badge {
       align-self: flex-start;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(8px);
+      background: rgba(255, 255, 255, 0.94);
       padding: 7px 13px;
       border-radius: 999px;
       font-size: 0.78rem;
@@ -405,8 +401,7 @@
     .art-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
 
     .art-float-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(10px);
+      background: rgba(255, 255, 255, 0.95);
       border-radius: 20px;
       padding: 16px 18px;
       display: flex;
@@ -716,7 +711,7 @@
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// Intro Splash Logic
+    // Intro Splash Logic
     const introEl = document.getElementById("introSplash");
     const hideIntro = () => introEl.classList.add("hide");
     const introTimer = setTimeout(hideIntro, 3900);
@@ -938,4 +933,4 @@
     });
   </script>
 </body>
-</html>
+  </html>
